@@ -38,6 +38,20 @@ impl BarTime {
     }
 }
 
+impl AsRef<str> for BarTime {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+
+impl std::str::FromStr for BarTime {
+    type Err = BarTimeError;
+
+    fn from_str(label: &str) -> Result<Self, Self::Err> {
+        Self::new(label)
+    }
+}
+
 impl fmt::Display for BarTime {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         formatter.write_str(&self.0)

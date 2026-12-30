@@ -70,16 +70,16 @@ full = [
     "volatility",
 ]
 
-bar = ["dep:use-bar"]
+bar = ["dep:use-bar", "market-price"]
 drawdown = ["dep:use-drawdown"]
 factor = ["dep:use-factor"]
 market-price = ["dep:use-market-price"]
 portfolio-weight = ["dep:use-portfolio-weight"]
-price-series = ["dep:use-price-series"]
+price-series = ["dep:use-price-series", "market-price", "return"]
 return = ["dep:use-return"]
 risk = ["dep:use-risk"]
 signal-score = ["dep:use-signal-score"]
-tick = ["dep:use-tick"]
+tick = ["dep:use-tick", "market-price"]
 volatility = ["dep:use-volatility"]
 
 [dependencies]
