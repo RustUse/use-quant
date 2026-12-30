@@ -40,6 +40,16 @@ impl SimpleReturn {
         Self::new((end_price - start_price) / start_price)
     }
 
+    /// Converts a simple return `r` to `ln(1 + r)`, preserving small changes near zero.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`ReturnError::NonFiniteReturn`] when `r <= -1`, because the
+    /// logarithm has no finite real value for a zero or negative argument.
+    pub fn to_log(self) -> Result<LogReturn, ReturnError> {
+        LogReturn::new(self.value.ln_1p())
+    }
+
     /// Returns the stored return value.
     #[must_use]
     pub const fn value(self) -> f64 {
@@ -90,6 +100,18 @@ impl LogReturn {
             end_price.ln() - start_price.ln()
         };
         Self::new(value)
+    }
+
+    /// Converts a log return `r` to `exp(r) - 1`, preserving small changes near zero.
+    ///
+    /// A sufficiently negative input rounds to a simple return of exactly
+    /// `-1.0`. That value cannot be converted back with [`SimpleReturn::to_log`].
+    ///
+    /// # Errors
+    ///
+    /// Returns [`ReturnError::NonFiniteReturn`] if the result overflows `f64`.
+    pub fn to_simple(self) -> Result<SimpleReturn, ReturnError> {
+        SimpleReturn::new(self.value.exp_m1())
     }
 
     /// Returns the stored return value.
@@ -209,7 +231,7 @@ impl ReturnValue {
     }
 }
 
-/// Errors returned by return value construction and price-to-return helpers.
+/// Errors returned by return construction, conversion and price-to-return helpers.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum ReturnError {
     /// Return values must be finite.

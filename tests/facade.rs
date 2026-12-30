@@ -94,9 +94,12 @@ fn feature_market_price() -> Result<(), Box<dyn std::error::Error>> {
 #[cfg(feature = "return")]
 #[test]
 fn feature_return() -> Result<(), Box<dyn std::error::Error>> {
-    use use_quant::prelude::{SimpleReturn, return_};
+    use use_quant::prelude::{LogReturn, SimpleReturn, return_};
     let value = return_::SimpleReturn::from_prices(40., 30.)?;
     assert_eq!(value, SimpleReturn::new(-0.25)?);
+    let log: LogReturn = value.to_log()?;
+    assert!((log.value() - 0.75_f64.ln()).abs() < 1e-15);
+    assert!((log.to_simple()?.value() - value.value()).abs() < 1e-15);
     assert!(return_::LogReturn::from_prices(40., 0.).is_err());
     Ok(())
 }
