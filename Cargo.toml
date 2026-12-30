@@ -8,11 +8,13 @@ homepage = "https://rustuse.org/use-quant"
 include = [
     "CHANGELOG.md",
     "Cargo.toml",
+    "LICENSE",
     "LICENSE-APACHE",
     "LICENSE-MIT",
     "README.md",
     "examples/**/*.rs",
     "src/**/*.rs",
+    "tests/**/*.rs",
 ]
 keywords = ["finance", "prices", "quant", "risk", "rustuse"]
 license.workspace = true
@@ -34,7 +36,7 @@ resolver = "3"
 
 [workspace.package]
 authors = ["RustUse Contributors"]
-categories = ["algorithms", "finance", "internationalization", "mathematics"]
+categories = ["algorithms", "finance", "mathematics"]
 edition = "2024"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/RustUse/use-quant"

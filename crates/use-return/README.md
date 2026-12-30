@@ -4,6 +4,13 @@ Primitive quantitative return vocabulary for `RustUse`.
 
 `use-return` stores finite `f64` return values and provides tiny helpers for simple and log returns from start/end prices.
 
+## Install
+
+```toml
+[dependencies]
+use-return = "0.2.0"
+```
+
 ## Example
 
 ```rust

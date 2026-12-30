@@ -4,6 +4,14 @@ Primitive tick, trade, and quote vocabulary for `RustUse` quantitative crates.
 
 `use-tick` describes single market ticks, trade ticks, and quote ticks with optional labels and sizes. It rejects obviously crossed quotes without implementing order books or streams.
 
+## Install
+
+```toml
+[dependencies]
+use-tick = "0.2.0"
+use-market-price = "0.2.0"
+```
+
 ## Example
 
 ```rust

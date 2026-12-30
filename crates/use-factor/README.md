@@ -4,6 +4,13 @@ Primitive quantitative factor vocabulary for `RustUse`.
 
 `use-factor` stores non-empty factor names, model names, exposures, and loadings as descriptive primitives.
 
+## Install
+
+```toml
+[dependencies]
+use-factor = "0.2.0"
+```
+
 ## Example
 
 ```rust

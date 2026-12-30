@@ -4,6 +4,13 @@ Primitive drawdown vocabulary for `RustUse` quantitative crates.
 
 `use-drawdown` uses the convention `current / peak - 1.0`, capped at `0.0` for new highs. Drawdowns are therefore zero or negative finite `f64` values.
 
+## Install
+
+```toml
+[dependencies]
+use-drawdown = "0.2.0"
+```
+
 ## Example
 
 ```rust

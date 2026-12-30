@@ -4,6 +4,13 @@ Composable RustUse utility for OHLC and OHLCV market bars.
 
 `use-bar` provides small, validated bar types for quantitative finance code: bar time labels, bar intervals, OHLC bars, OHLCV bars, and bar volume. It validates obvious OHLC and volume relationships without fetching market data, resampling bars, charting candles, storing market data, or implementing vendor-specific formats.
 
+## Install
+
+```toml
+[dependencies]
+use-bar = "0.2.0"
+```
+
 ## Example
 
 ```rust

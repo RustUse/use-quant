@@ -4,6 +4,14 @@ Primitive ordered price-series vocabulary for `RustUse` quantitative crates.
 
 `use-price-series` stores price points in insertion order and exposes lightweight collection helpers. It can compute adjacent simple returns without becoming a dataframe, database, indicator library, or market data store.
 
+## Install
+
+```toml
+[dependencies]
+use-price-series = "0.2.0"
+use-market-price = "0.2.0"
+```
+
 ## Example
 
 ```rust
