@@ -16,7 +16,7 @@ impl BarVolume {
     /// Returns [`BarVolumeError::Invalid`] when the value is negative, `NaN`,
     /// positive infinity, or negative infinity.
     pub fn new(value: f64) -> Result<Self, BarVolumeError> {
-        if !value.is_finite() || value.is_sign_negative() {
+        if !value.is_finite() || value < 0.0 {
             return Err(BarVolumeError::Invalid);
         }
 

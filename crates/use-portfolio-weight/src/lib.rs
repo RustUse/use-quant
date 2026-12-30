@@ -132,10 +132,35 @@ impl WeightSet {
         Ok(())
     }
 
-    /// Returns the sum of all weights.
+    /// Sums signed weights with compensated addition. Returns signed infinity
+    /// if the resulting total exceeds the finite range of an f64.
     #[must_use]
     pub fn sum(&self) -> f64 {
-        self.weights.values().map(|weight| weight.value()).sum()
+        let total = self.compensated_sum(1.0);
+        if total.is_finite() {
+            return total;
+        }
+        // A temporary overflow can precede cancellation. A power of two
+        // leaves headroom for more terms than a collection can contain.
+        let divisor = 2.0_f64.powi(64);
+        self.compensated_sum(divisor) * divisor
+    }
+
+    fn compensated_sum(&self, divisor: f64) -> f64 {
+        let mut sum: f64 = 0.0;
+        let mut correction = 0.0;
+        for weight in self.weights.values() {
+            let next = weight.value() / divisor;
+            let combined = sum + next;
+            // Neumaier compensation also handles a larger incoming term.
+            correction += if sum.abs() >= next.abs() {
+                (sum - combined) + next
+            } else {
+                (next - combined) + sum
+            };
+            sum = combined;
+        }
+        sum + correction
     }
 
     /// Checks whether weights sum approximately to `1.0` within `tolerance`.

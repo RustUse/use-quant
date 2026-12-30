@@ -47,7 +47,7 @@ impl Drawdown {
         if current >= peak {
             Self::new(0.0)
         } else {
-            Self::new((current / peak) - 1.0)
+            Self::new((current - peak) / peak)
         }
     }
 

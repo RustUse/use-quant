@@ -126,7 +126,7 @@ impl OhlcBar {
     /// Returns `true` when close is equal to open.
     #[must_use]
     pub fn is_flat(&self) -> bool {
-        self.close.value().total_cmp(&self.open.value()).is_eq()
+        self.close == self.open
     }
 
     /// Returns the midpoint of the high and low prices.
@@ -147,9 +147,16 @@ impl OhlcBar {
     ///
     /// Returns [`BarError`] if the derived price is invalid.
     pub fn typical_price(&self) -> Result<MarketPrice, BarError> {
-        Ok(MarketPrice::new(
-            (self.high.value() + self.low.value() + self.close.value()) / 3.0,
-        )?)
+        let (high, low, close) = (self.high.value(), self.low.value(), self.close.value());
+        let sum = high + low + close;
+        // Keep subnormals intact on the ordinary path. In the overflow case
+        // anchor at the low so all intermediate terms stay bounded.
+        let mean = if sum.is_finite() {
+            sum / 3.0
+        } else {
+            low + ((high - low) / 3.0 + (close - low) / 3.0)
+        };
+        Ok(MarketPrice::new(mean.clamp(low, high))?)
     }
 }
 
