@@ -45,13 +45,15 @@ fn full_prelude_preserves_public_types() {
 #[cfg(feature = "price-series")]
 #[test]
 fn feature_price_series() -> Result<(), Box<dyn std::error::Error>> {
-    use use_quant::prelude::{MarketPrice, PricePoint, SimpleReturn, price_series};
+    use use_quant::prelude::{LogReturn, MarketPrice, PricePoint, SimpleReturn, price_series};
     let series = price_series::PriceSeries::from_points([
         PricePoint::new(MarketPrice::new(8.0)?),
         PricePoint::new(MarketPrice::new(10.0)?),
     ]);
     let returns: Vec<SimpleReturn> = series.adjacent_simple_returns()?;
     assert_eq!(returns, [SimpleReturn::new(0.25)?]);
+    let logs: Vec<LogReturn> = series.adjacent_log_returns()?;
+    assert_eq!(logs, [LogReturn::from_prices(8.0, 10.0)?]);
     Ok(())
 }
 
