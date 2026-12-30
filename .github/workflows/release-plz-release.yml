@@ -1,62 +1,81 @@
-name: Release Publish Automation
-
-"on":
-  push:
-    branches:
-      - main
+name: Coordinated Release
+on:
   workflow_dispatch:
     inputs:
-      post-initial-release:
-        description: Confirm the initial manual crates.io release wave is complete and all published crates already exist on crates.io
+      approved_sha:
+        description: Full approved main commit SHA
         required: true
-        type: boolean
+        type: string
+      wave:
+        description: Approved operation for this commit
+        required: true
+        type: choice
+        options: [verify, independent, dependent, facade, finalize]
+        default: verify
 
 permissions:
-  contents: write
-  pull-requests: read
-  id-token: write
+  contents: read
 
 concurrency:
-  group: release-plz-release-${{ github.ref }}
+  group: use-quant-release
   cancel-in-progress: false
 
+env:
+  APPROVED_SHA: ${{ inputs.approved_sha }}
+  WAVE: ${{ inputs.wave }}
+
 jobs:
-  release-plz-release:
-    name: Release-plz Release
-    if: ${{ !github.event.repository.fork && ((github.event_name == 'push' && fromJSON(toJSON(vars)).CRATES_IO_AUTOPUBLISH_ENABLED == 'true') || (github.event_name == 'workflow_dispatch' && inputs.post-initial-release)) }}
+  verify:
     runs-on: ubuntu-24.04
-    env:
-      PUBLISHED_CRATES: >-
-        use-market-price use-return use-bar use-tick use-price-series
-        use-volatility use-drawdown use-portfolio-weight use-factor
-        use-signal-score use-risk use-quant
     steps:
-      - name: Check out repository
-        uses: actions/checkout@v6
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-
-      - name: Install stable Rust toolchain
-        uses: actions-rust-lang/setup-rust-toolchain@v1
-        with:
-          rustflags: ""
-          cache-workspaces: |
-            . -> target
-
-      - name: Confirm published crates already exist on crates.io
-        shell: bash
+      - name: Require the canonical main commit
         run: |
-          set -euo pipefail
-
-          for crate in $PUBLISHED_CRATES; do
-              echo "Checking ${crate} on crates.io..."
-              curl --fail --silent --show-error "https://crates.io/api/v1/crates/${crate}" > /dev/null
-          done
-
-      - name: Run release-plz release
-        uses: release-plz/action@v0.5
+          test "$GITHUB_REPOSITORY" = RustUse/use-quant
+          test "$GITHUB_REF" = refs/heads/main
+          test "$GITHUB_SHA" = "$APPROVED_SHA"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          command: release
+          persist-credentials: false
+      - run: python3 -B .github/automation/release.py check
+      - run: python3 -B -m unittest discover -s .github/automation -v
+      - run: cargo fmt --all -- --check
+      - run: cargo clippy --locked --workspace --all-targets --all-features -- -D warnings
+      - run: cargo test --locked --workspace --all-features
+      - run: cargo test --locked --workspace --no-default-features
+      - run: python3 -B .github/automation/check.py packages
+
+  publish:
+    needs: verify
+    if: inputs.wave == 'independent' || inputs.wave == 'dependent' || inputs.wave == 'facade'
+    environment: crates-io
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Authenticate via Trusted Publishing
+        id: auth
+        uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1.0.6
+      - name: Publish only missing members of the approved wave
+        run: python3 -B .github/automation/release.py "$WAVE" "$APPROVED_SHA"
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
+
+  finalize:
+    needs: verify
+    if: inputs.wave == 'finalize'
+    environment: github-release
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Verify all twelve packages before tagging and creating the prerelease
+        run: python3 -B .github/automation/release.py finalize "$APPROVED_SHA"
+        env:
+          GH_TOKEN: ${{ github.token }}
