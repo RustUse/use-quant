@@ -4,16 +4,28 @@
 
 Use RELEASE.md for the inventory. Run CONTRIBUTING.md checks and review the
 versioned notes. The Release Plan workflow verifies exact versions and package
-relationships. Automatic version bumps are disabled. The legacy workflow
-filenames keep CLI discovery and publisher bindings stable.
+relationships. Automatic version bumps are disabled.
 
-Confirm that both GitHub environments restrict deployments to protected main
-with required reviewers. Each of the twelve existing crates needs a crates.io
-Trusted Publisher for RustUse/use-quant, workflow `release-plz-release.yml`,
-environment `crates-io`. Verify ownership, workflow permissions, branch rules
-and tag protection before proceeding. The `github-release` environment controls
-tag and prerelease creation separately. Workflow YAML cannot enforce the
-external reviewer or registry settings.
+## Trusted Publishing
+
+Like rustuse-cli, [the release workflow](.github/workflows/release.yml)
+uses GitHub OIDC without a GitHub environment. Within this workflow, only the
+publication job can request a crates.io token. Only the finalization job can
+write tags and GitHub releases. There is no deployment reviewer prompt.
+Review who can run or change workflows, including on other branches. Check
+branch and tag protections before dispatch.
+
+After the rename lands on `main`, update the facade and all eleven children
+listed in [RELEASE.md](RELEASE.md) before publishing any wave. Open
+**Settings → Trusted Publishing** for each crate.
+
+1. Add a GitHub publisher with repository owner `RustUse`, repository name
+   `use-quant` and workflow filename `release.yml`. Leave the environment blank.
+2. Verify the new entry, then remove the old `release-plz-release.yml`
+   publisher. Keep **Require trusted publishing for all new versions** enabled.
+
+Confirm all twelve crates have the new binding. A successful dry run cannot
+verify the registry's publisher settings.
 
 ## Operator sequence
 
