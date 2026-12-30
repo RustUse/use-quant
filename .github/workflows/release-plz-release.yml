@@ -36,7 +36,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - run: python3 -B .github/automation/release.py check
+      - name: Inspect the complete registry and GitHub release inventory
+        run: python3 -B .github/automation/release.py verify "$APPROVED_SHA"
+        env:
+          GH_TOKEN: ${{ github.token }}
       - run: python3 -B -m unittest discover -s .github/automation -v
       - run: cargo fmt --all -- --check
       - run: cargo clippy --locked --workspace --all-targets --all-features -- -D warnings
@@ -62,6 +65,7 @@ jobs:
       - name: Publish only missing members of the approved wave
         run: python3 -B .github/automation/release.py "$WAVE" "$APPROVED_SHA"
         env:
+          GH_TOKEN: ${{ github.token }}
           CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
 
   finalize:

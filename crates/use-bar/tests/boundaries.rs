@@ -13,3 +13,14 @@ fn signed_zero_and_extreme_prices() -> Result<(), Box<dyn std::error::Error>> {
     }
     Ok(())
 }
+
+#[test]
+fn generic_borrowed_labels_remain_accepted() -> Result<(), BarTimeError> {
+    fn from_label(label: impl AsRef<str>) -> Result<BarTime, BarTimeError> {
+        BarTime::new(label)
+    }
+
+    assert_eq!(from_label("  open  ")?.as_str(), "  open  ");
+    assert_eq!(from_label("  "), Err(BarTimeError::Empty));
+    Ok(())
+}

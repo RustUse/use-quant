@@ -1,7 +1,7 @@
 //! Downstream imports must work with the smallest applicable feature set.
 #[cfg(feature = "price-series")]
 #[test]
-fn series_exposes_its_input_and_output_types() -> Result<(), Box<dyn std::error::Error>> {
+fn feature_price_series() -> Result<(), Box<dyn std::error::Error>> {
     use use_quant::prelude::{MarketPrice, PricePoint, SimpleReturn, price_series};
     let series = price_series::PriceSeries::from_points([
         PricePoint::new(MarketPrice::new(8.0)?),
@@ -14,7 +14,7 @@ fn series_exposes_its_input_and_output_types() -> Result<(), Box<dyn std::error:
 
 #[cfg(feature = "bar")]
 #[test]
-fn validated_bar_parts_compose() -> Result<(), Box<dyn std::error::Error>> {
+fn feature_bar() -> Result<(), Box<dyn std::error::Error>> {
     use use_quant::prelude::{BarInterval, BarTime, BarVolume, MarketPrice, OhlcBar, bar};
     let time: BarTime = "open".parse()?;
     assert_eq!(time.as_ref(), "open");
@@ -28,9 +28,91 @@ fn validated_bar_parts_compose() -> Result<(), Box<dyn std::error::Error>> {
 
 #[cfg(feature = "tick")]
 #[test]
-fn tick_exposes_price() -> Result<(), Box<dyn std::error::Error>> {
+fn feature_tick() -> Result<(), Box<dyn std::error::Error>> {
     use use_quant::prelude::{MarketPrice, TradeTick};
     let price = MarketPrice::new(100.0)?;
     assert_eq!(TradeTick::new(price).tick().price(), price);
+    Ok(())
+}
+
+#[cfg(feature = "market-price")]
+#[test]
+fn feature_market_price() -> Result<(), Box<dyn std::error::Error>> {
+    use use_quant::prelude::{MarketPrice, PriceKind, market_price};
+    let price = MarketPrice::new(12.5)?;
+    let quote = market_price::PriceQuote::new(PriceKind::Close, price);
+    assert_eq!(quote.price(), price);
+    assert_eq!(quote.kind(), &PriceKind::Close);
+    Ok(())
+}
+
+#[cfg(feature = "return")]
+#[test]
+fn feature_return() -> Result<(), Box<dyn std::error::Error>> {
+    use use_quant::prelude::{SimpleReturn, return_};
+    let value = return_::SimpleReturn::from_prices(40., 30.)?;
+    assert_eq!(value, SimpleReturn::new(-0.25)?);
+    assert!(return_::LogReturn::from_prices(40., 0.).is_err());
+    Ok(())
+}
+
+#[cfg(feature = "drawdown")]
+#[test]
+fn feature_drawdown() -> Result<(), Box<dyn std::error::Error>> {
+    use use_quant::prelude::{Drawdown, drawdown};
+    let loss = drawdown::Drawdown::maximum_from_values(&[80., 100., 75., 110.])?;
+    assert_eq!(loss, Drawdown::new(-0.25)?);
+    Ok(())
+}
+
+#[cfg(feature = "volatility")]
+#[test]
+fn feature_volatility() -> Result<(), Box<dyn std::error::Error>> {
+    use use_quant::prelude::{Volatility, volatility};
+    let sigma = volatility::Volatility::sample_from_returns(&[-0.25, 0., 0.25])?;
+    assert_eq!(sigma, Volatility::new(0.25)?);
+    Ok(())
+}
+
+#[cfg(feature = "factor")]
+#[test]
+fn feature_factor() -> Result<(), Box<dyn std::error::Error>> {
+    use use_quant::prelude::{FactorName, factor};
+    let exposure = factor::FactorExposure::new(FactorName::new("momentum")?, -0.5)?;
+    assert_eq!(exposure.factor().as_str(), "momentum");
+    assert!(exposure.value().is_sign_negative());
+    Ok(())
+}
+
+#[cfg(feature = "risk")]
+#[test]
+fn feature_risk() -> Result<(), Box<dyn std::error::Error>> {
+    use use_quant::prelude::{RiskMeasure, risk};
+    let budget = risk::RiskBudget::new(RiskMeasure::Volatility, 0.25)?;
+    assert_eq!(budget.measure(), &RiskMeasure::Volatility);
+    assert!(risk::RiskLimit::new(RiskMeasure::Volatility, -0.25).is_err());
+    Ok(())
+}
+
+#[cfg(feature = "signal-score")]
+#[test]
+fn feature_signal_score() -> Result<(), Box<dyn std::error::Error>> {
+    use use_quant::prelude::{SignalDirection, SignalName, signal_score};
+    let signal = signal_score::SignalScore::new(SignalName::new("quality")?, 0.5)?
+        .with_direction(SignalDirection::Long);
+    assert_eq!(signal.direction(), &SignalDirection::Long);
+    assert_eq!(signal.name().as_str(), "quality");
+    Ok(())
+}
+
+#[cfg(feature = "portfolio-weight")]
+#[test]
+fn feature_portfolio_weight() -> Result<(), Box<dyn std::error::Error>> {
+    use use_quant::prelude::{AssetWeight, PortfolioWeight, portfolio_weight};
+    let weights = portfolio_weight::WeightSet::from_asset_weights([
+        AssetWeight::new("long", PortfolioWeight::new(1.25)?)?,
+        AssetWeight::new("short", PortfolioWeight::new(-0.25)?)?,
+    ])?;
+    assert!(weights.is_approximately_fully_invested(0.)?);
     Ok(())
 }

@@ -97,16 +97,19 @@ def verified(name, sha):
 
 
 def plan(wave, sha):
-    """Check completed waves and all current targets before allowing any upload."""
-    pending = []
+    """Inspect every target before selecting work for the requested wave."""
+    require(wave in (*WAVES, "verify", "finalize"), "Unknown wave")
+    # An absent future version is expected. An existing version must already
+    # match the approved source, even if it belongs to a later wave.
+    missing = {name for name in VERSIONS if not verified(name, sha)}
+    if wave == "verify":
+        return sorted(missing)
     for group, names in WAVES.items():
-        for name in names:
-            if not verified(name, sha):
-                require(group == wave, f"Missing prerequisite {name}")
-                pending.append(name)
         if group == wave:
-            break
-    return pending
+            return [name for name in names if name in missing]
+        for name in names:
+            require(name not in missing, f"Missing prerequisite {name}")
+    return []  # Finalization requires all three waves.
 
 
 def wait_for_index(name, sha):
@@ -138,24 +141,38 @@ def guard(sha):
     return tag
 
 
+def matching_release(tag):
+    """Check all pages, including drafts visible to the finalization token."""
+    listing = output("gh", "api", "--paginate", "--jq", "@json", f"repos/{REPO}/releases")
+    pages = [json.loads(page) for page in listing.splitlines()]
+    require(pages and all(isinstance(p, list) for p in pages),
+            "Invalid release listing")
+    matches = [release for page in pages for release in page if release["tag_name"] == TAG]
+    if not matches:
+        return False
+    require(len(matches) == 1 and tag is not None, "Ambiguous or untagged release")
+    release = matches[0]
+    require(release["prerelease"] is True and release["draft"] is False
+            and release["name"] == f"{FACADE} {TAG}"
+            and (release["body"] or "").replace("\r\n", "\n").strip() ==
+            NOTES.read_text(encoding="utf-8").strip(), "Review existing release manually")
+    return True
+
+
 def finalize(sha):
     plan("finalize", sha)
     tag = guard(sha)
-    if not tag:
+    if matching_release(tag):
+        print("Matching prerelease already exists")
+        return
+    if tag is None:
         output("gh", "api", "--method", "POST", f"repos/{REPO}/git/refs",
                "-f", f"ref=refs/tags/{TAG}", "-f", f"sha={sha}")
     require(guard(sha) == sha, "Tag verification failed")
-    releases = output("gh", "api", "--paginate", f"repos/{REPO}/releases",
-                      "--jq", f'.[] | select(.tag_name == "{TAG}") | @json')
-    if releases:
-        release = json.loads(releases)
-        require(release["prerelease"] and not release["draft"]
-                and release["body"].replace("\r\n", "\n").strip() ==
-                NOTES.read_text(encoding="utf-8").strip(), "Review existing release manually")
-        print("Matching prerelease already exists")
-        return
-    output("gh", "release", "create", TAG, "--repo", REPO, "--verify-tag",
-           "--prerelease", "--title", f"{FACADE} {TAG}", "--notes-file", str(NOTES))
+    # Another operator may have completed the release during tag creation.
+    if not matching_release(sha):
+        output("gh", "release", "create", TAG, "--repo", REPO, "--verify-tag",
+               "--prerelease", "--title", f"{FACADE} {TAG}", "--notes-file", str(NOTES))
 
 
 def main(args):
@@ -169,12 +186,16 @@ def main(args):
         return
     require(len(args) == 2, "Expected a wave and approved commit")
     wave, sha = args
-    guard(sha)
+    tag = guard(sha)
     if wave == "finalize":
         finalize(sha)
         return
-    require(wave in WAVES, "Unknown wave")
+    existing = matching_release(tag)
     pending = plan(wave, sha)
+    require(not (existing and pending), "Release already exists with missing packages")
+    if wave == "verify":
+        print("Unpublished targets:", ", ".join(pending) or "none")
+        return
     for name in pending:
         cargo("publish", "--dry-run", "--locked", "--all-features", "-p", name)
     for name in pending:

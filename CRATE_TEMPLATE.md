@@ -12,7 +12,8 @@
    `Cargo.toml`. Inherit it as an optional facade dependency. Add the
    `dep:use-<name>` feature, any public prerequisites and a `full` entry.
 4. Gate the module in `src/lib.rs` and common imports in `src/prelude.rs`.
-   Exercise the feature alone in `tests/facade.rs`. Set required features for
+   Exercise the feature alone in `tests/facade.rs` with a test named
+   `feature_<name>` (replace hyphens with underscores). Set required features for
    each new example. Update the root README and release inventory together.
 5. Follow CONTRIBUTING.md. An unplanned package must fail release validation
    until its version, dependency wave and publishing permissions are reviewed.

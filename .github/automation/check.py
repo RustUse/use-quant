@@ -22,9 +22,23 @@ def consumers(packages):
     facade = packages["use-quant"]
     for name in sorted(packages.keys() - {"use-quant"}):
         cargo("test", "--locked", "-p", name)
-    for feature in sorted(facade["features"].keys() - {"default"}):
-        cargo("test", "--locked", "-p", "use-quant", "--no-default-features",
-              "--features", feature, "--test", "facade")
+    features = facade["features"].keys() - {"default", "full"}
+    for feature in sorted(features | {"full"}):
+        # A prerequisite test can pass even when the requested feature's own
+        # test is missing. Require the named consumer test for each export.
+        result = subprocess.run([
+            "cargo", "test", "--locked", "-p", "use-quant", "--no-default-features",
+            "--features", feature, "--test", "facade", "--", "--format", "pretty",
+            "--color", "never",
+        ], stdout=subprocess.PIPE, text=True, check=False)
+        print(result.stdout, flush=True)
+        result.check_returncode()
+        lines = result.stdout.splitlines()
+        expected = features if feature == "full" else {feature}
+        for name in sorted(expected):
+            test = "feature_" + name.replace("-", "_")
+            if f"test {test} ... ok" not in lines:
+                raise ValueError(f"Missing passing facade test {test} for {feature}")
     for target in facade["targets"]:
         if "example" in target["kind"]:
             cargo("run", "--locked", "-p", "use-quant", "--example", target["name"],

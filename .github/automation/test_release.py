@@ -8,6 +8,9 @@ from unittest.mock import call, patch
 import release as r
 
 SHA = "a" * 40
+RELEASE = dict(tag_name=r.TAG, name=f"{r.FACADE} {r.TAG}", prerelease=True,
+               draft=False, body=r.NOTES.read_text(encoding="utf-8"))
+LIST = call("gh", "api", "--paginate", "--jq", "@json", f"repos/{r.REPO}/releases")
 
 
 class ReleaseTests(unittest.TestCase):
@@ -58,7 +61,8 @@ class ReleaseTests(unittest.TestCase):
                     self.assertTrue(r.verified(name, sha))
 
     def test_retry_only_uploads_missing_packages(self):
-        with (patch.object(r, "guard"), patch.object(r, "cargo") as cargo,
+        with (patch.object(r, "guard", return_value=None), patch.object(r, "cargo") as cargo,
+              patch.object(r, "output", return_value="[]"),
               patch.object(r, "verified", side_effect=lambda n, sha: n != "use-bar"),
               patch.object(r, "wait_for_index") as wait):
             r.main(["dependent", SHA])
@@ -78,10 +82,84 @@ class ReleaseTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     r.guard(SHA)
 
+    def test_check_all_targets_before_selecting_the_first_wave(self):
+        with patch.object(r, "verified", return_value=False) as check:
+            self.assertEqual(r.plan("independent", SHA), list(r.WAVES["independent"]))
+            self.assertCountEqual(check.call_args_list, [call(n, SHA) for n in r.VERSIONS])
+
+    def test_later_conflict_blocks_even_the_first_dry_run(self):
+        def conflict(name, sha):
+            if name == r.FACADE:
+                raise ValueError("conflicting source")
+            return False
+
+        with (patch.object(r, "guard", return_value=None), patch.object(r, "cargo") as cargo,
+              patch.object(r, "output", return_value="[]") as output,
+              patch.object(r, "verified", side_effect=conflict)):
+            for wave in ("verify", "independent", "dependent"):
+                with self.assertRaisesRegex(ValueError, "conflicting source"):
+                    r.main([wave, SHA])
+            cargo.assert_not_called()
+            self.assertEqual(output.call_args_list, [LIST] * 3)
+
+    def test_verify_only_reads(self):
+        with (patch.object(r, "guard", return_value=None), patch.object(r, "cargo") as cargo,
+              patch.object(r, "output", return_value="[]") as output,
+              patch.object(r, "verified", return_value=False) as check):
+            r.main(["verify", SHA])
+            cargo.assert_not_called()
+            self.assertEqual(output.call_args_list, [LIST])
+            self.assertEqual(check.call_count, len(r.VERSIONS))
+
+    def test_incomplete_release_listing_blocks_tag_creation(self):
+        for listing in ("", "null", "truncated"):
+            with (self.subTest(listing=listing), patch.object(r, "guard", return_value=None),
+                  patch.object(r, "verified", return_value=True),
+                  patch.object(r, "output", return_value=listing) as output):
+                with self.assertRaises(ValueError):
+                    r.finalize(SHA)
+                self.assertEqual(output.call_args_list, [LIST])
+
+    def test_release_conflict_precedes_tag_creation(self):
+        for tag, records in [(None, [RELEASE | {"draft": True}]), (None, [RELEASE]),
+                             (SHA, [RELEASE | {"body": "different"}]),
+                             (SHA, [RELEASE | {"prerelease": False}]),
+                             (SHA, [RELEASE, RELEASE])]:
+            pages = json.dumps([{"tag_name": "other"}]) + "\n" + json.dumps(records)
+            with (self.subTest(tag=tag, records=records), patch.object(r, "guard", return_value=tag),
+                  patch.object(r, "verified", return_value=True),
+                  patch.object(r, "output", return_value=pages) as output):
+                with self.assertRaises(ValueError):
+                    r.finalize(SHA)
+                self.assertEqual(output.call_args_list, [LIST])
+
     def test_finalization_is_idempotent(self):
-        release = json.dumps(dict(prerelease=True, draft=False, body=r.NOTES.read_text()))
+        pages = json.dumps([RELEASE])
         with (patch.object(r, "guard", return_value=SHA), patch.object(r, "verified", return_value=True),
-              patch.object(r, "output", return_value=release) as output):
+              patch.object(r, "output", return_value=pages) as output):
             r.finalize(SHA)
-            self.assertEqual(output.call_count, 1)
-            self.assertIn("--paginate", output.call_args.args)
+            self.assertEqual(output.call_args_list, [LIST])
+
+    def test_creation_and_resume_recheck_releases_before_posting(self):
+        for tag in (None, SHA):
+            replies = ["[]"] + (["tag created"] if not tag else []) + ["[]", "created"]
+            with (patch.object(r, "guard", side_effect=[tag, SHA]),
+                  patch.object(r, "verified", return_value=True),
+                  patch.object(r, "output", side_effect=replies) as output):
+                r.finalize(SHA)
+                calls = output.call_args_list
+                self.assertEqual(calls[0], LIST)
+                if tag is None:
+                    self.assertIn("POST", calls[1].args)
+                self.assertEqual(calls[-2], LIST)
+                self.assertEqual(calls[-1].args[:4], ("gh", "release", "create", r.TAG))
+                self.assertIn("--verify-tag", calls[-1].args)
+
+    def test_conflict_appearing_after_tag_blocks_release(self):
+        replies = ["[]", "tag created", json.dumps([RELEASE | {"draft": True}])]
+        with (patch.object(r, "guard", side_effect=[None, SHA]),
+              patch.object(r, "verified", return_value=True),
+              patch.object(r, "output", side_effect=replies) as output):
+            with self.assertRaises(ValueError):
+                r.finalize(SHA)
+            self.assertEqual(output.call_args_list[-1], LIST)

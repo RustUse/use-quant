@@ -15,14 +15,14 @@ impl BarTime {
     /// # Errors
     ///
     /// Returns [`BarTimeError::Empty`] when the label is empty or whitespace only.
-    pub fn new(value: impl Into<String>) -> Result<Self, BarTimeError> {
-        let value = value.into();
+    pub fn new(value: impl AsRef<str>) -> Result<Self, BarTimeError> {
+        let value = value.as_ref();
 
         if value.trim().is_empty() {
             return Err(BarTimeError::Empty);
         }
 
-        Ok(Self(value))
+        Ok(Self(value.to_owned()))
     }
 
     /// Returns the underlying time label.

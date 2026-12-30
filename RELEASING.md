@@ -22,8 +22,11 @@ reviewed full main SHA throughout. A merge, push or tag cannot start this
 workflow. Dispatch **Coordinated Release** on main with that SHA.
 
 1. Choose `verify` for a read-only rehearsal. Check CI, including Windows GNU,
-   Publish Readiness, the SBOM and all security checks. Confirm no conflicting
-   version, tag or GitHub release exists.
+   Publish Readiness, the SBOM and all security checks. Every wave verifies
+   all twelve registry targets, including any already present in later waves.
+   Missing future versions are expected. Check drafts manually as the read-only
+   token may not see them. Finalization checks releases with write access before
+   creating a tag and again before creating the prerelease.
 2. After approval choose `independent`. Wait for all eight verified registry
    records before proceeding.
 3. After approval choose `dependent`. This publishes the three remaining

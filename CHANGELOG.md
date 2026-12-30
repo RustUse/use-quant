@@ -18,7 +18,8 @@ Bar, tick and series features now expose their prerequisite types.
 - Match `BarError::InvalidVolume(BarVolumeError::Invalid)` in place of
   `NegativeVolume` and `NonFiniteVolume`. Exhaustive matches must also handle
   `InvalidTime`. Rename `BarIntervalParseError` to `BarIntervalError`.
-- Time labels and custom intervals now preserve surrounding whitespace.
+- `BarTime::new` continues to accept generic `AsRef<str>` inputs.
+  Time labels and custom intervals now preserve surrounding whitespace.
   Trim first if using normalized labels as keys. Standard interval aliases
   include `1s`, `1m`, `1h`, `1d`, `1w` and `1mo`.
 
@@ -27,4 +28,5 @@ Bar, tick and series features now expose their prerequisite types.
 Signed zero is valid for prices and volumes. Typical price avoids overflow.
 Return and drawdown calculations preserve small changes. Log returns handle
 extreme price ratios, sample volatility uses scaled deviations, and signed
-portfolio totals use compensated summation.
+portfolio totals retain small terms through nested cancellation by rounding
+only the final sum.
