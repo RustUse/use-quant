@@ -1,7 +1,7 @@
 # use-quant
 
 [![Crates.io](https://img.shields.io/crates/v/use-quant.svg)](https://crates.io/crates/use-quant)
-[![Documentation](https://docs.rs/use-quant/badge.svg)](https://docs.rs/use-quant)
+[![Documentation](https://docs.rs/use-quant/badge.svg?version=0.2.0-beta.1)](https://docs.rs/use-quant/0.2.0-beta.1)
 [![CI](https://github.com/RustUse/use-quant/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/RustUse/use-quant/actions/workflows/ci.yml)
 [![CodeQL](https://github.com/RustUse/use-quant/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/RustUse/use-quant/actions/workflows/codeql.yml)
 [![Trivy](https://github.com/RustUse/use-quant/actions/workflows/trivy.yml/badge.svg?branch=main)](https://github.com/RustUse/use-quant/actions/workflows/trivy.yml)
