@@ -37,7 +37,7 @@ impl SimpleReturn {
         validate_start_price(start_price)?;
         validate_end_price_for_simple_return(end_price)?;
 
-        Self::new((end_price / start_price) - 1.0)
+        Self::new((end_price - start_price) / start_price)
     }
 
     /// Returns the stored return value.
@@ -79,7 +79,17 @@ impl LogReturn {
         validate_start_price(start_price)?;
         validate_end_price_for_log_return(end_price)?;
 
-        Self::new((end_price / start_price).ln())
+        // Preserve small relative changes. For widely separated prices,
+        // subtract logarithms when the ratio would overflow or lose precision.
+        let ratio = end_price / start_price;
+        let value = if (0.5..=2.0).contains(&ratio) {
+            ((end_price - start_price) / start_price).ln_1p()
+        } else if ratio.is_normal() {
+            ratio.ln()
+        } else {
+            end_price.ln() - start_price.ln()
+        };
+        Self::new(value)
     }
 
     /// Returns the stored return value.

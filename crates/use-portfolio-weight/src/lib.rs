@@ -1,6 +1,8 @@
 #![forbid(unsafe_code)]
 #![doc = include_str!("../README.md")]
 
+mod sum;
+
 use core::fmt;
 use std::{collections::BTreeMap, collections::btree_map, error::Error};
 
@@ -132,10 +134,11 @@ impl WeightSet {
         Ok(())
     }
 
-    /// Returns the sum of all weights.
+    /// Adds the stored weights exactly, rounding once to the nearest f64.
+    /// An overflowing result returns signed infinity.
     #[must_use]
     pub fn sum(&self) -> f64 {
-        self.weights.values().map(|weight| weight.value()).sum()
+        sum::finite_sum(self.weights.values().map(|weight| weight.value()))
     }
 
     /// Checks whether weights sum approximately to `1.0` within `tolerance`.

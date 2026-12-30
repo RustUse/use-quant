@@ -41,7 +41,8 @@ impl Volatility {
     /// # Errors
     ///
     /// Returns [`VolatilityError::InsufficientReturns`] for fewer than two returns and
-    /// [`VolatilityError::NonFinite`] for non-finite inputs.
+    /// [`VolatilityError::NonFinite`] for non-finite inputs or an unrepresentable result.
+    /// Returns [`VolatilityError::TooManyReturns`] when the count exceeds `u32::MAX`.
     pub fn sample_from_returns(returns: &[f64]) -> Result<Self, VolatilityError> {
         if returns.len() < 2 {
             return Err(VolatilityError::InsufficientReturns);
@@ -52,18 +53,26 @@ impl Volatility {
         }
 
         let count = observation_count_to_f64(returns.len())?;
-        let mean = returns.iter().sum::<f64>() / count;
-        let sum_squared_deviation = returns
-            .iter()
-            .map(|value| {
-                let deviation = value - mean;
-                deviation * deviation
-            })
-            .sum::<f64>();
-        let sample_count = observation_count_to_f64(returns.len() - 1)?;
-        let variance = sum_squared_deviation / sample_count;
-
-        Self::new(variance.sqrt())
+        // Center before normalizing to preserve adjacent large values. Halve
+        // only when opposite signs would overflow the subtraction.
+        let origin = returns[0];
+        let halve = returns.iter().any(|&x| !(x - origin).is_finite());
+        let offset = |x: f64| {
+            if halve {
+                x.mul_add(0.5, -(origin * 0.5))
+            } else {
+                x - origin
+            }
+        };
+        let scale = returns.iter().map(|&x| offset(x).abs()).fold(0.0, f64::max);
+        if scale == 0.0 {
+            return Self::new(0.0);
+        }
+        let normalized = returns.iter().map(|&x| offset(x) / scale);
+        let mean = normalized.clone().sum::<f64>() / count;
+        let squared = normalized.map(|x| (x - mean).powi(2)).sum::<f64>();
+        let deviation = (squared / (count - 1.0)).sqrt() * scale;
+        Self::new(if halve { deviation * 2.0 } else { deviation })
     }
 
     /// Returns the volatility value.

@@ -4,6 +4,13 @@ Primitive quantitative risk vocabulary for `RustUse`.
 
 `use-risk` stores risk measures, levels, numeric limits, and budgets as simple descriptive wrappers.
 
+## Install
+
+```toml
+[dependencies]
+use-risk = "0.2.0"
+```
+
 ## Example
 
 ```rust
