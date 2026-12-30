@@ -1,5 +1,13 @@
 # use-quant
 
+[![Crates.io](https://img.shields.io/crates/v/use-quant.svg)](https://crates.io/crates/use-quant)
+[![Documentation](https://docs.rs/use-quant/badge.svg?version=0.2.0-beta.1)](https://docs.rs/use-quant/0.2.0-beta.1)
+[![CI](https://github.com/RustUse/use-quant/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/RustUse/use-quant/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/RustUse/use-quant/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/RustUse/use-quant/actions/workflows/codeql.yml)
+[![Trivy](https://github.com/RustUse/use-quant/actions/workflows/trivy.yml/badge.svg?branch=main)](https://github.com/RustUse/use-quant/actions/workflows/trivy.yml)
+[![MSRV](https://img.shields.io/badge/MSRV-1.95.0-blue.svg)](https://www.rust-lang.org)
+[![License](https://img.shields.io/crates/l/use-quant.svg)](https://github.com/RustUse/use-quant#license)
+
 RustUse is "Composable sets of primitive Rust utility crates for fellow crustaceans."
 
 `use-quant` is a primitive quantitative finance vocabulary set. It provides small, composable Rust primitives for market prices, returns, bars, ticks, price series, volatility, drawdowns, portfolio weights, factors, signal scores, and risk vocabulary.
