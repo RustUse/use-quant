@@ -1,4 +1,47 @@
 //! Downstream imports must work with the smallest applicable feature set.
+
+// SemVer checks on the defining crate can miss a removed cross-crate re-export.
+#[cfg(feature = "full")]
+#[test]
+fn full_prelude_preserves_public_types() {
+    use std::any::TypeId;
+    use use_quant::prelude;
+
+    macro_rules! check_exports {
+        ($module:ident, $($name:ident),+ $(,)?) => {
+            $(
+                let expected = TypeId::of::<use_quant::$module::$name>();
+                assert_eq!(TypeId::of::<prelude::$name>(), expected);
+                assert_eq!(TypeId::of::<prelude::$module::$name>(), expected);
+            )+
+        };
+    }
+
+    check_exports!(bar, BarInterval, BarTime, BarVolume, OhlcBar, OhlcvBar);
+    check_exports!(drawdown, Drawdown, DrawdownPoint, DrawdownWindow);
+    check_exports!(
+        factor,
+        FactorExposure,
+        FactorLoading,
+        FactorModelName,
+        FactorName
+    );
+    check_exports!(market_price, MarketPrice, PriceKind, PriceQuote);
+    check_exports!(portfolio_weight, AssetWeight, PortfolioWeight, WeightSet);
+    check_exports!(price_series, PricePoint, PriceSeries, SeriesName);
+    check_exports!(return_, LogReturn, ReturnKind, ReturnValue, SimpleReturn);
+    check_exports!(risk, RiskBudget, RiskLevel, RiskLimit, RiskMeasure);
+    check_exports!(
+        signal_score,
+        SignalDirection,
+        SignalName,
+        SignalScore,
+        SignalStrength
+    );
+    check_exports!(tick, QuoteTick, Tick, TickKind, TradeTick);
+    check_exports!(volatility, Volatility, VolatilityKind, VolatilityWindow);
+}
+
 #[cfg(feature = "price-series")]
 #[test]
 fn feature_price_series() -> Result<(), Box<dyn std::error::Error>> {

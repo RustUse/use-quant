@@ -33,12 +33,13 @@ jobs:
     cargo-semver-checks:
         name: Cargo SemVer Checks Advisory
         continue-on-error: true
-        runs-on: ubuntu-latest
+        runs-on: ubuntu-24.04
         steps:
             - name: Check out repository
               uses: actions/checkout@v6
               with:
                   fetch-depth: 0
+                  persist-credentials: false
 
             - name: Install stable Rust toolchain
               uses: actions-rust-lang/setup-rust-toolchain@v2
@@ -47,10 +48,17 @@ jobs:
                   cache-workspaces: |
                       . -> target
 
-            - name: Compare public crate APIs against the PR base
-              uses: obi1kenobi/cargo-semver-checks-action@v2
-              with:
-                  manifest-path: Cargo.toml
-                  baseline-rev: ${{ github.event.pull_request.base.sha }}
-                  feature-group: all-features
-                  rust-toolchain: manual
+            - name: Install cargo-semver-checks 0.52.0
+              working-directory: ${{ runner.temp }}
+              run: |
+                  curl -fsSL --retry 3 -o semver.tar.gz \
+                    https://github.com/obi1kenobi/cargo-semver-checks/releases/download/v0.52.0/cargo-semver-checks-x86_64-unknown-linux-gnu.tar.gz
+                  echo '3240d156a489369b42e17dddced9cb4bb3e976dc4a84ab1d93e46e47115e0e4b  semver.tar.gz' | sha256sum --check
+                  mkdir semver-bin
+                  tar -xzf semver.tar.gz -C semver-bin cargo-semver-checks
+                  echo "$RUNNER_TEMP/semver-bin" >> "$GITHUB_PATH"
+
+            - name: Compare every workspace API against the PR base
+              env:
+                  BASE_SHA: ${{ github.event.pull_request.base.sha }}
+              run: python3 -B .github/automation/check_semver.py "$BASE_SHA"

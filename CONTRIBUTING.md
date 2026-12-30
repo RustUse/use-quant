@@ -19,6 +19,21 @@ cargo publish --workspace --locked --dry-run
 rustuse ci check . --deny-warnings
 ```
 
-Use RustUse CLI 0.2.0-beta.2 for the facade check. Preview repairs with
+For the facade check, use a RustUse CLI build that recognizes `release.yml`,
+such as [3baaef5](https://github.com/RustUse/cli/commit/3baaef58d936e6ba6522e28390a259f48d59627c).
+Earlier builds also report 0.2.0-beta.2 but can flag the retired workflow
+filename as missing. Preview repairs with
 `rustuse dev fix . --all` and review every suggested edit. Commit Cargo.lock
 changes alongside the manifests. See RELEASING.md for registry checks.
+
+## API compatibility
+
+With `cargo-semver-checks` 0.52.0 installed, run
+`python3 -B .github/automation/check_semver.py <base-sha>` from the workspace
+root. Use the PR base commit from your local Git history. The advisory checks
+all workspace members with all features under patch compatibility rules, even
+when a prerelease version is unchanged. Review intentional breaks explicitly.
+
+When upgrading the checker, verify its summary format against the coverage
+tests. Keep `tests/facade.rs` in sync with public prelude exports because the
+checker can miss removed re-exports from other crates.
