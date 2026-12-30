@@ -109,6 +109,12 @@ The [workspace example](https://github.com/RustUse/use-quant/blob/main/examples/
 compute volatility from logarithmic returns with `adjacent_log_returns()`.
 This method is unreleased and uses the existing `price-series` feature.
 
+The `return` feature also provides two unreleased methods,
+`SimpleReturn::to_log()` and `LogReturn::to_simple()`. A simple return must
+exceed −100% to have a finite log return. Run the
+[conversion example](https://github.com/RustUse/use-quant/blob/main/examples/price_to_return.rs)
+with `cargo run --example price_to_return --features market-price,return`.
+
 ## Scope
 
 Use the facade when one dependency and one import surface are useful. Use focused crates directly when a library only needs one primitive area.

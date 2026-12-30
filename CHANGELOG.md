@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Added `SimpleReturn::to_log()` and `LogReturn::to_simple()` to `use-return`
+  and the facade's `return` feature. Both report non-finite results through
+  `ReturnError::NonFiniteReturn`.
 - Added `PriceSeries::adjacent_log_returns()` to `use-price-series` and the
   facade's `price-series` feature. Each adjacent pair requires two positive prices.
 
