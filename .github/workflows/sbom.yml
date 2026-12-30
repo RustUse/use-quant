@@ -1,6 +1,7 @@
 name: SBOM
 
 "on":
+  pull_request:
   push:
     branches:
       - main
@@ -25,18 +26,19 @@ jobs:
             . -> target
 
       - name: Install cargo-cyclonedx
-        run: cargo install cargo-cyclonedx --locked
+        run: cargo install cargo-cyclonedx --locked --version 0.5.10
 
       - name: Generate CycloneDX JSON SBOM
         shell: bash
         run: |
           cargo cyclonedx \
-            --manifest-path crates/use-quant/Cargo.toml \
+            --manifest-path Cargo.toml \
             --all-features \
             --format json \
             --spec-version 1.5 \
             --override-filename sbom.cyclonedx
-          cp crates/use-quant/sbom.cyclonedx.json sbom.cyclonedx.json
+          test -s sbom.cyclonedx.json
+          python3 -m json.tool sbom.cyclonedx.json > /dev/null
 
       - name: Upload SBOM artifact
         uses: actions/upload-artifact@v4

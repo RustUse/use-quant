@@ -1,12 +1,9 @@
 name: Publish Readiness
-
-"on":
+on:
   pull_request:
-    branches:
-      - main
+    branches: [main]
   push:
-    branches:
-      - main
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -15,29 +12,15 @@ permissions:
 jobs:
   release-readiness:
     name: Release Readiness Checks
-    runs-on: ubuntu-latest
-    env:
-      FOCUSED_CRATES: >-
-        use-market-price use-return use-bar use-tick use-price-series use-volatility use-drawdown use-portfolio-weight use-factor use-signal-score use-risk
+    runs-on: ubuntu-24.04
     steps:
-      - name: Check out repository
-        uses: actions/checkout@v6
-
-      - name: Install stable Rust toolchain
-        uses: actions-rust-lang/setup-rust-toolchain@v1
+      - uses: actions/checkout@v6
         with:
-          rustflags: ""
-          cache-workspaces: |
-            . -> target
-
-      - name: Check examples with all features enabled
-        run: cargo check --workspace --all-features --examples
-
-      - name: Test workspace without default features
-        run: cargo test --workspace --no-default-features
-
-      - name: Check focused crate package contents
-        run: |
-          for crate in $FOCUSED_CRATES; do
-            cargo package --list -p "$crate"
-          done
+          persist-credentials: false
+      - run: cargo check --locked --workspace --all-features --examples
+      - run: cargo test --locked --workspace --no-default-features
+      - run: python3 -B .github/automation/check.py packages
+      - name: Rehearse the full dependency graph without uploading
+        run: cargo publish --workspace --dry-run --locked
+      - name: Verify independent packages against crates.io
+        run: python3 -B .github/automation/check.py independent
