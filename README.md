@@ -105,6 +105,10 @@ explicitly. A simple return may end at zero, while a log return needs two
 strictly positive prices. Drawdown is expressed as a nonpositive fraction.
 Portfolio weights allow short positions and leverage.
 
+The [workspace example](https://github.com/RustUse/use-quant/blob/main/examples/price_series_metrics.rs) also shows how to
+compute volatility from logarithmic returns with `adjacent_log_returns()`.
+This method is unreleased and uses the existing `price-series` feature.
+
 ## Scope
 
 Use the facade when one dependency and one import surface are useful. Use focused crates directly when a library only needs one primitive area.

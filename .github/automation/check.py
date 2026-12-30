@@ -53,12 +53,14 @@ def consumers(packages):
             '[dependencies.use-quant]\nfeatures = ["price-series"]\n'
             f'path = {json.dumps(str(Path.cwd()))}\n', encoding="utf-8")
         (root / "src/main.rs").write_text(
-            "use use_quant::prelude::{MarketPrice, PricePoint, PriceSeries, SimpleReturn};\n"
+            "use use_quant::prelude::{LogReturn, MarketPrice, PricePoint, PriceSeries, SimpleReturn};\n"
             "fn main() {\n"
             "    let p = PricePoint::new(MarketPrice::new(1.0).unwrap());\n"
             "    let s = PriceSeries::from_points([p.clone(), p]);\n"
             "    let r: Vec<SimpleReturn> = s.adjacent_simple_returns().unwrap();\n"
-            "    assert_eq!(r[0].value(), 0.0);\n}\n", encoding="utf-8")
+            "    assert_eq!(r[0].value(), 0.0);\n"
+            "    let logs: Vec<LogReturn> = s.adjacent_log_returns().unwrap();\n"
+            "    assert_eq!(logs[0].value(), 0.0);\n}\n", encoding="utf-8")
         cargo("run", "--offline", "--manifest-path", str(root / "Cargo.toml"))
 
 

@@ -5,7 +5,7 @@ use core::{fmt, str::FromStr};
 use std::{error::Error, slice};
 
 use use_market_price::MarketPrice;
-use use_return::{ReturnError, SimpleReturn};
+use use_return::{LogReturn, ReturnError, SimpleReturn};
 
 /// Common price-series primitives.
 pub mod prelude {
@@ -198,10 +198,30 @@ impl PriceSeries {
     ///
     /// Returns [`PriceSeriesError::Return`] when a price pair cannot produce a simple return.
     pub fn adjacent_simple_returns(&self) -> Result<Vec<SimpleReturn>, PriceSeriesError> {
+        self.adjacent_returns(SimpleReturn::from_prices)
+    }
+
+    /// Computes `ln(end / start)` for each adjacent pair in insertion order.
+    ///
+    /// Returns an empty vector for fewer than two points. Otherwise, each
+    /// [`LogReturn`] corresponds to one step from a point to its successor.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`PriceSeriesError::Return`] for the first pair that fails
+    /// [`LogReturn::from_prices`]. Both prices must be strictly positive.
+    pub fn adjacent_log_returns(&self) -> Result<Vec<LogReturn>, PriceSeriesError> {
+        self.adjacent_returns(LogReturn::from_prices)
+    }
+
+    fn adjacent_returns<T>(
+        &self,
+        from_prices: impl Fn(f64, f64) -> Result<T, ReturnError>,
+    ) -> Result<Vec<T>, PriceSeriesError> {
         self.points
             .windows(2)
             .map(|pair| {
-                SimpleReturn::from_prices(pair[0].price().value(), pair[1].price().value())
+                from_prices(pair[0].price().value(), pair[1].price().value())
                     .map_err(PriceSeriesError::Return)
             })
             .collect()

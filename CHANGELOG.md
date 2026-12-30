@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Added `PriceSeries::adjacent_log_returns()` to `use-price-series` and the
+  facade's `price-series` feature. Each adjacent pair requires two positive prices.
+
 ## 0.2.0-beta.1 candidate
 
 The facade moves to the repository root. Change local path dependencies from
