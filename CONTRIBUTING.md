@@ -37,3 +37,23 @@ when a prerelease version is unchanged. Review intentional breaks explicitly.
 When upgrading the checker, verify its summary format against the coverage
 tests. Keep `tests/facade.rs` in sync with public prelude exports because the
 checker can miss removed re-exports from other crates.
+
+## Release checks
+
+Run these commands from a clean checkout with Python 3.11 or newer.
+Use the full PR base SHA for the history comparison. Fetch tags and the
+base commit first. The history check needs crates.io access for new records.
+
+```sh
+python3 -B -m unittest discover -s .github/automation -v
+python3 -B .github/automation/release.py check
+python3 -B .github/automation/release.py check-history <base-sha>
+python3 -B .github/automation/check.py consumers
+python3 -B .github/automation/check.py packages
+python3 -B .github/automation/check.py independent
+actionlint
+```
+
+Update the plan, dependency requirements, lockfile and release notes
+together. The notes list every target in alphabetical order. Keep published
+identities intact. See [RELEASING.md](RELEASING.md) for registry checks.

@@ -1,0 +1,62 @@
+[targets]
+use-bar = "0.2.0"
+use-drawdown = "0.2.0"
+use-factor = "0.2.0"
+use-market-price = "0.2.0"
+use-portfolio-weight = "0.2.0"
+use-price-series = "0.2.1"
+use-quant = "0.2.0-beta.2"
+use-return = "0.2.1"
+use-risk = "0.2.0"
+use-signal-score = "0.2.0"
+use-tick = "0.2.0"
+use-volatility = "0.2.0"
+
+# Append verified identities after each release. Never rewrite a publication.
+[published.use-bar."0.2.0"]
+commit = "b57a841a520dee5d83916a90512be8338c1c3f1f"
+sha256 = "e47bc99023d6fe5053ddd36317c6dc100bebc2c78b51745c384fbccdafbadc93"
+
+[published.use-drawdown."0.2.0"]
+commit = "b57a841a520dee5d83916a90512be8338c1c3f1f"
+sha256 = "630d5861f07897af5e070190371b5cbdeb65399a67f3c796268cf428b568457d"
+
+[published.use-factor."0.2.0"]
+commit = "b57a841a520dee5d83916a90512be8338c1c3f1f"
+sha256 = "bb4adae37b921a43c46fd7c9ef48dd789771b4a376387b30c85330684dc47392"
+
+[published.use-market-price."0.2.0"]
+commit = "b57a841a520dee5d83916a90512be8338c1c3f1f"
+sha256 = "2f835a4fef4d5f3c96a77aa598b026b4af83432331d9dbada39260f3a229c166"
+
+[published.use-portfolio-weight."0.2.0"]
+commit = "b57a841a520dee5d83916a90512be8338c1c3f1f"
+sha256 = "9c3746fa3fb9ed5ff06ec09e5094ec04964465b299bb95487ce7f9f0e60950d0"
+
+[published.use-price-series."0.2.0"]
+commit = "b57a841a520dee5d83916a90512be8338c1c3f1f"
+sha256 = "3bb6ba82fbcc683419be892b74f65e3b87996decb9b69db7838a16cf50de085e"
+
+[published.use-quant."0.2.0-beta.1"]
+commit = "b57a841a520dee5d83916a90512be8338c1c3f1f"
+sha256 = "e03763a2ee8f5f84860a485fc062ae166bccc772973173907f4baec28a0e14d9"
+
+[published.use-return."0.2.0"]
+commit = "b57a841a520dee5d83916a90512be8338c1c3f1f"
+sha256 = "885f7b73d4f40deeb1d46e5c19947465840e56f6778ecf6065df7b57ec8e401e"
+
+[published.use-risk."0.2.0"]
+commit = "b57a841a520dee5d83916a90512be8338c1c3f1f"
+sha256 = "983850f45650ffb3e8a08c018993e7becf1f87cbf08b1c61ed83575e039a06bf"
+
+[published.use-signal-score."0.2.0"]
+commit = "b57a841a520dee5d83916a90512be8338c1c3f1f"
+sha256 = "25f56cdd50fbb1a417f86c30a0cb53d64531d8a5bc54a88001b1fc7b5a4961f4"
+
+[published.use-tick."0.2.0"]
+commit = "b57a841a520dee5d83916a90512be8338c1c3f1f"
+sha256 = "d267eabc23af5e592545e2b9cc15b2492c0380c95a9ef675b79b12634f21c0e8"
+
+[published.use-volatility."0.2.0"]
+commit = "b57a841a520dee5d83916a90512be8338c1c3f1f"
+sha256 = "d07309d56961ce5720d6576146e2dc3cbcf6717b349fc38d26b58a325e1fbc61"

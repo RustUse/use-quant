@@ -1,14 +1,19 @@
 # Release inventory
 
-The candidate is `use-quant 0.2.0-beta.1` with eleven children at `0.2.0`.
-Version-controlled [release notes](.github/release-notes/v0.2.0-beta.1.md)
-describe the coordinated prerelease. See CHANGELOG.md for migration details.
+The [beta.1 release](.github/release-notes/v0.2.0-beta.1.md) published the
+facade at 0.2.0-beta.1 and eleven children at 0.2.0 from `b57a841`.
+The [beta.2 candidate](.github/release-notes/v0.2.0-beta.2.md) changes three
+targets. See the [release plan](.github/release-plan.toml) for exact versions
+and archive checksums.
 
-| Wave | Packages | Registry prerequisites |
+| Wave | New target | Reuse at 0.2.0 |
 | --- | --- | --- |
-| 1 | use-market-price, use-return, use-drawdown, use-factor, use-portfolio-weight, use-risk, use-signal-score, use-volatility | None |
-| 2 | use-bar, use-tick, use-price-series | Market price for all three, also return for series |
-| 3 | use-quant | All eleven children |
+| Independent | use-return 0.2.1 | use-market-price, use-drawdown, use-factor, use-portfolio-weight, use-risk, use-signal-score, use-volatility |
+| Dependent | use-price-series 0.2.1 | use-bar, use-tick |
+| Facade | use-quant 0.2.0-beta.2 | — |
+
+Bar and tick depend on market price. Price series depends on market price
+and return. The facade has eleven optional dependencies.
 
 Use one facade tag for this coordinated release. The registry records each child
 version individually. A source tag alone is insufficient proof of publication.
