@@ -1,11 +1,11 @@
 # Changelog
 
-## 0.2.0-beta.2 — Unreleased
+## [0.2.0-beta.2](https://github.com/RustUse/use-quant/releases/tag/v0.2.0-beta.2) — 2026-12-31
 
-- Target use-return and use-price-series 0.2.1. Raise both optional dependency
-  minimums and the series dependency on use-return to 0.2.1. The other nine
-  children remain at 0.2.0. Default features remain empty.
-
+- Published `use-return` and `use-price-series` 0.2.1. The facade now requires
+  at least 0.2.1 for both optional dependencies. The series crate also requires
+  `use-return` 0.2.1 or a compatible patch. The other nine children remain at
+  0.2.0. Default features remain empty.
 - Added `SimpleReturn::to_log()` and `LogReturn::to_simple()` to `use-return`
   and the facade's `return` feature. Both report non-finite results through
   `ReturnError::NonFiniteReturn`.
