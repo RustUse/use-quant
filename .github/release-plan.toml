@@ -60,3 +60,15 @@ sha256 = "d267eabc23af5e592545e2b9cc15b2492c0380c95a9ef675b79b12634f21c0e8"
 [published.use-volatility."0.2.0"]
 commit = "b57a841a520dee5d83916a90512be8338c1c3f1f"
 sha256 = "d07309d56961ce5720d6576146e2dc3cbcf6717b349fc38d26b58a325e1fbc61"
+
+[published.use-price-series."0.2.1"]
+commit = "d7d0d1b9748780ddefc8fbb871e5230582f2c961"
+sha256 = "9089396d7b54c7810fabdacdfc8735995fef3e28d53e3bc0362fc653b618f901"
+
+[published.use-quant."0.2.0-beta.2"]
+commit = "d7d0d1b9748780ddefc8fbb871e5230582f2c961"
+sha256 = "61dc0fe217bc775349460f00d2c2738ccb1f2d93bb188bb8cad3704316ac863f"
+
+[published.use-return."0.2.1"]
+commit = "d7d0d1b9748780ddefc8fbb871e5230582f2c961"
+sha256 = "84f44d86809191261aab8dcefe5139d24fe9c7cb5bb9b5b134fabfc089460049"

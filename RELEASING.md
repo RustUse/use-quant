@@ -24,17 +24,24 @@ workflow access and existing drafts manually. Read-only tokens may miss
 drafts. There is no environment approval prompt. Only the publish job can
 request an OIDC token. Only finalization has contents write access.
 
-## Operator sequence
+## Verify a completed release
+
+All twelve beta.2 targets have publication records. From the repository
+root, run `python3 -B .github/automation/release.py consumers` to check
+the registry archives and run isolated consumers without publishing.
+Keep child READMEs byte-identical when reusing published archives.
+
+## Operator sequence for a new release
 
 1. Run **Coordinated Release** in `verify` mode. Review all twelve targets,
    pending uploads, CI including Windows GNU, Publish Readiness, SemVer,
-   security checks and SBOM. Expect exactly the three new beta.2 targets.
-2. Approve `independent` for use-return 0.2.1. Check the isolated registry
+   security checks and SBOM. Match pending uploads to the reviewed plan.
+2. Approve `independent` for changed independent children. Check the isolated registry
    consumer and all eight independent records.
-3. Approve `dependent` for use-price-series 0.2.1. Check the direct series
+3. Approve `dependent` for changed dependent children. Check the direct series
    consumer and all eleven child records. Run **Facade Publish Readiness**
    separately on the same main SHA to rehearse with published children.
-4. Approve `facade` for use-quant 0.2.0-beta.2. Review the read-only
+4. Approve `facade` for the new facade version. Review the read-only
    consumer job. It checks exact registry versions, sources and checksums
    before running each program with a frozen lockfile.
 5. After separate tag and prerelease approval, run `finalize`. All twelve

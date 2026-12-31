@@ -1,7 +1,7 @@
 # use-quant
 
 [![Crates.io](https://img.shields.io/crates/v/use-quant.svg)](https://crates.io/crates/use-quant)
-[![Documentation](https://docs.rs/use-quant/badge.svg?version=0.2.0-beta.1)](https://docs.rs/use-quant/0.2.0-beta.1)
+[![Documentation](https://docs.rs/use-quant/badge.svg?version=0.2.0-beta.2)](https://docs.rs/use-quant/0.2.0-beta.2)
 [![CI](https://github.com/RustUse/use-quant/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/RustUse/use-quant/actions/workflows/ci.yml)
 [![CodeQL](https://github.com/RustUse/use-quant/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/RustUse/use-quant/actions/workflows/codeql.yml)
 [![Trivy](https://github.com/RustUse/use-quant/actions/workflows/trivy.yml/badge.svg?branch=main)](https://github.com/RustUse/use-quant/actions/workflows/trivy.yml)
@@ -59,8 +59,9 @@ The facade modules are feature-gated and re-export the focused child crates.
 | `signal-score`     | `signal_score`     | `use-signal-score`     |
 | `risk`             | `risk`             | `use-risk`             |
 
-The examples target the 0.2.0-beta.2 candidate. For the published beta.1
-API, use `=0.2.0-beta.1`. The new methods require the 0.2.1 children.
+These examples use [use-quant 0.2.0-beta.2](https://crates.io/crates/use-quant/0.2.0-beta.2).
+This prerelease raises the minimum versions of `use-return` and
+`use-price-series` to 0.2.1. The other nine children remain at 0.2.0.
 
 Enable everything with:
 
