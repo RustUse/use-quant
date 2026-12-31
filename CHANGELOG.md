@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.2.0-beta.2 — Unreleased
+
+- Target use-return and use-price-series 0.2.1. Raise both optional dependency
+  minimums and the series dependency on use-return to 0.2.1. The other nine
+  children remain at 0.2.0. Default features remain empty.
 
 - Added `SimpleReturn::to_log()` and `LogReturn::to_simple()` to `use-return`
   and the facade's `return` feature. Both report non-finite results through
@@ -8,7 +12,7 @@
 - Added `PriceSeries::adjacent_log_returns()` to `use-price-series` and the
   facade's `price-series` feature. Each adjacent pair requires two positive prices.
 
-## 0.2.0-beta.1 candidate
+## 0.2.0-beta.1
 
 The facade moves to the repository root. Change local path dependencies from
 `crates/use-quant` to the checkout root. The eleven child crates target 0.2.0.

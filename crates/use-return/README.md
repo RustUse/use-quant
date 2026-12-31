@@ -6,9 +6,11 @@ Primitive quantitative return vocabulary for `RustUse`.
 
 ## Install
 
+Version 0.2.1 is the release candidate. The first example also works with 0.2.0.
+
 ```toml
 [dependencies]
-use-return = "0.2.0"
+use-return = "0.2.1"
 ```
 
 ## Example
@@ -26,7 +28,7 @@ assert_eq!(kind.to_string(), "simple");
 # Ok::<(), Box<dyn std::error::Error>>(())
 ```
 
-## Converting returns (unreleased)
+## Converting returns (0.2.1)
 
 Use `to_log()` for `ln(1 + r)` and `to_simple()` for `exp(r) - 1`. Both
 methods preserve small changes near zero.

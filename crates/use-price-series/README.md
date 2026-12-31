@@ -6,9 +6,11 @@ Primitive ordered price-series vocabulary for `RustUse` quantitative crates.
 
 ## Install
 
+Version 0.2.1 is the release candidate. The first example also works with 0.2.0.
+
 ```toml
 [dependencies]
-use-price-series = "0.2.0"
+use-price-series = "0.2.1"
 use-market-price = "0.2.0"
 ```
 
@@ -29,9 +31,9 @@ assert!((returns[0].value() - 0.05).abs() < 1.0e-12);
 # Ok::<(), Box<dyn std::error::Error>>(())
 ```
 
-## Logarithmic returns (unreleased)
+## Logarithmic returns (0.2.1)
 
-In the workspace, `adjacent_log_returns()` computes `ln(end / start)` for
+`adjacent_log_returns()` computes `ln(end / start)` for
 each pair. Both prices must be strictly positive. A zero ending price gives
 a simple return of −100% but makes the log return undefined. The method
 stops at the first invalid pair. Fewer than two points give an empty vector.

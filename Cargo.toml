@@ -23,7 +23,7 @@ publish = true
 readme = "README.md"
 repository.workspace = true
 rust-version.workspace = true
-version = "0.2.0-beta.1"
+version = "0.2.0-beta.2"
 
 [package.metadata.docs.rs]
 all-features = true
@@ -48,8 +48,8 @@ use-drawdown = { version = "0.2.0", path = "crates/use-drawdown" }
 use-factor = { version = "0.2.0", path = "crates/use-factor" }
 use-market-price = { version = "0.2.0", path = "crates/use-market-price" }
 use-portfolio-weight = { version = "0.2.0", path = "crates/use-portfolio-weight" }
-use-price-series = { version = "0.2.0", path = "crates/use-price-series" }
-use-return = { version = "0.2.0", path = "crates/use-return" }
+use-price-series = { version = "0.2.1", path = "crates/use-price-series" }
+use-return = { version = "0.2.1", path = "crates/use-return" }
 use-risk = { version = "0.2.0", path = "crates/use-risk" }
 use-signal-score = { version = "0.2.0", path = "crates/use-signal-score" }
 use-tick = { version = "0.2.0", path = "crates/use-tick" }

@@ -19,19 +19,19 @@ class ReleaseTests(unittest.TestCase):
         r.validate(packages)
         with self.assertRaises(ValueError):
             r.validate(packages[1:])
-        for version in ("0.3.0", "0.3.0-alpha.1", "0.2.1"):
+        for version in ("0.3.0", "0.3.0-alpha.1", "0.2.99"):
             with self.assertRaises(ValueError):
                 r.validate([dict(packages[0], version=version), *packages[1:]])
 
     def test_unexpected_dependency_fails(self):
         packages = r.metadata()["packages"]
-        next(p for p in packages if p["name"] == "use-bar")["dependencies"].clear()
+        next(p for p in packages if p["name"] == "use-price-series")["dependencies"].clear()
         with self.assertRaises(ValueError):
             r.validate(packages)
 
     def test_partial_wave_and_missing_prerequisite(self):
-        with patch.object(r, "verified", side_effect=lambda n, sha: n != "use-tick"):
-            self.assertEqual(r.plan("dependent", SHA), ["use-tick"])
+        with patch.object(r, "verified", side_effect=lambda n, sha, **kw: n != "use-price-series"):
+            self.assertEqual(r.plan("dependent", SHA), ["use-price-series"])
             with self.assertRaises(ValueError):
                 r.plan("facade", SHA)
             with self.assertRaises(ValueError):
@@ -42,12 +42,17 @@ class ReleaseTests(unittest.TestCase):
         data = io.BytesIO()
         info = json.dumps({"git": {"sha1": SHA}, "path_in_vcs": "crates/use-return"}).encode()
         with tarfile.open(fileobj=data, mode="w:gz") as archive:
-            member = tarfile.TarInfo("use-return-0.2.0/.cargo_vcs_info.json")
+            prefix = f"{name}-{r.VERSIONS[name]}"
+            manifest = f'[package]\nname="{name}"\nversion="{r.VERSIONS[name]}"'.encode()
+            member = tarfile.TarInfo(f"{prefix}/Cargo.toml")
+            member.size = len(manifest)
+            archive.addfile(member, io.BytesIO(manifest))
+            member = tarfile.TarInfo(f"{prefix}/.cargo_vcs_info.json")
             member.size = len(info)
             archive.addfile(member, io.BytesIO(info))
         raw = data.getvalue()
         prior = json.dumps({"vers": "0.1.0", "name": name}).encode()
-        current = dict(vers=r.CHILD, name=name, yanked=False, cksum=hashlib.sha256(raw).hexdigest())
+        current = dict(vers=r.VERSIONS[name], name=name, yanked=False, cksum=hashlib.sha256(raw).hexdigest())
         with patch.object(r, "fetch", return_value=prior):
             self.assertFalse(r.verified(name, SHA))
         for change, sha in [({}, SHA), ({"cksum": "wrong"}, SHA), ({"yanked": True}, SHA),
@@ -63,13 +68,13 @@ class ReleaseTests(unittest.TestCase):
     def test_retry_only_uploads_missing_packages(self):
         with (patch.object(r, "guard", return_value=None), patch.object(r, "cargo") as cargo,
               patch.object(r, "output", return_value="[]"),
-              patch.object(r, "verified", side_effect=lambda n, sha: n != "use-bar"),
+              patch.object(r, "verified", side_effect=lambda n, sha, **kw: n != "use-price-series"),
               patch.object(r, "wait_for_index") as wait):
             r.main(["dependent", SHA])
             self.assertEqual(cargo.call_args_list, [
-                call("publish", "--dry-run", "--locked", "--all-features", "-p", "use-bar"),
-                call("publish", "--locked", "--all-features", "-p", "use-bar")])
-            wait.assert_called_once_with("use-bar", SHA)
+                call("publish", "--dry-run", "--locked", "--all-features", "-p", "use-price-series"),
+                call("publish", "--locked", "--all-features", "-p", "use-price-series")])
+            wait.assert_called_once_with("use-price-series", SHA)
 
     def test_guard_rejects_push_moved_main_and_tag_conflicts(self):
         env = dict(GITHUB_EVENT_NAME="workflow_dispatch", GITHUB_REPOSITORY=r.REPO,
@@ -83,12 +88,12 @@ class ReleaseTests(unittest.TestCase):
                     r.guard(SHA)
 
     def test_check_all_targets_before_selecting_the_first_wave(self):
-        with patch.object(r, "verified", return_value=False) as check:
-            self.assertEqual(r.plan("independent", SHA), list(r.WAVES["independent"]))
-            self.assertCountEqual(check.call_args_list, [call(n, SHA) for n in r.VERSIONS])
+        with patch.object(r, "verified", side_effect=lambda n, *a, **kw: r.pin_for(n)) as check:
+            self.assertEqual(r.plan("independent", SHA), ["use-return"])
+            self.assertCountEqual(check.call_args_list, [call(n, SHA, compare=False) for n in r.VERSIONS])
 
     def test_later_conflict_blocks_even_the_first_dry_run(self):
-        def conflict(name, sha):
+        def conflict(name, sha, **kw):
             if name == r.FACADE:
                 raise ValueError("conflicting source")
             return False

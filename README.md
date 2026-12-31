@@ -59,18 +59,21 @@ The facade modules are feature-gated and re-export the focused child crates.
 | `signal-score`     | `signal_score`     | `use-signal-score`     |
 | `risk`             | `risk`             | `use-risk`             |
 
+The examples target the 0.2.0-beta.2 candidate. For the published beta.1
+API, use `=0.2.0-beta.1`. The new methods require the 0.2.1 children.
+
 Enable everything with:
 
 ```toml
 [dependencies]
-use-quant = { version = "0.2.0-beta.1", features = ["full"] }
+use-quant = { version = "=0.2.0-beta.2", features = ["full"] }
 ```
 
 Or enable only the primitive areas needed by your crate:
 
 ```toml
 [dependencies]
-use-quant = { version = "0.2.0-beta.1", features = ["market-price", "return", "price-series"] }
+use-quant = { version = "=0.2.0-beta.2", features = ["market-price", "return", "price-series"] }
 ```
 
 The default feature set is empty. `bar` and `tick` also enable `market-price`.
@@ -107,9 +110,9 @@ Portfolio weights allow short positions and leverage.
 
 The [workspace example](https://github.com/RustUse/use-quant/blob/main/examples/price_series_metrics.rs) also shows how to
 compute volatility from logarithmic returns with `adjacent_log_returns()`.
-This method is unreleased and uses the existing `price-series` feature.
+This method requires use-price-series 0.2.1 and uses the existing `price-series` feature.
 
-The `return` feature also provides two unreleased methods,
+The `return` feature with use-return 0.2.1 provides
 `SimpleReturn::to_log()` and `LogReturn::to_simple()`. A simple return must
 exceed −100% to have a finite log return. Run the
 [conversion example](https://github.com/RustUse/use-quant/blob/main/examples/price_to_return.rs)

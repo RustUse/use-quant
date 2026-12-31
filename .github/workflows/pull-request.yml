@@ -16,10 +16,23 @@ jobs:
         runs-on: ubuntu-latest
         steps:
             - name: Check out repository
-              uses: actions/checkout@v6
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
+
+            - name: Lint GitHub Actions workflows
+              shell: bash
+              run: |
+                  set -euo pipefail
+                  archive="$RUNNER_TEMP/actionlint.tar.gz"
+                  curl -fsSL --retry 3 -o "$archive" \
+                    https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz
+                  echo "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8  $archive" | sha256sum --check
+                  tar -xzf "$archive" -C "$RUNNER_TEMP" actionlint
+                  "$RUNNER_TEMP/actionlint"
 
             - name: Install stable Rust toolchain
-              uses: actions-rust-lang/setup-rust-toolchain@v2
+              uses: actions-rust-lang/setup-rust-toolchain@3f76200202540b8520e0c156f4476e06c333d410 # v2
               with:
                   components: rustfmt, clippy
                   rustflags: ""
@@ -37,3 +50,13 @@ jobs:
 
             - name: Build workspace
               run: cargo build --locked --workspace --all-features
+
+            - name: Check all targets and documentation
+              run: |
+                  cargo check --locked --workspace --all-targets --all-features
+                  cargo doc --locked --workspace --all-features --no-deps
+
+            - name: Check facade conventions with the release.yml-aware CLI
+              run: |
+                  cargo install --locked --git https://github.com/RustUse/cli --rev 3baaef58d936e6ba6522e28390a259f48d59627c --bin rustuse rustuse-cli
+                  rustuse ci check . --deny-warnings
