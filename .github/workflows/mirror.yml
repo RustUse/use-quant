@@ -90,9 +90,11 @@ jobs:
         shell: bash
         run: |
           mkdir -p ~/.ssh
-          ssh-keyscan gitlab.com >> ~/.ssh/known_hosts
-          ssh-keyscan codeberg.org >> ~/.ssh/known_hosts
-          ssh-keyscan git.sr.ht >> ~/.ssh/known_hosts
+          {
+            ssh-keyscan gitlab.com
+            ssh-keyscan codeberg.org
+            ssh-keyscan git.sr.ht
+          } >> ~/.ssh/known_hosts
 
       - name: Mirror to GitLab
         if: ${{ env.GITLAB_MIRROR_URL != '' }}

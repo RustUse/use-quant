@@ -91,7 +91,8 @@ def payload(archive):
 def check_reuse(name, prefix, archive):
     # Reused children must be the same packages that were tested locally.
     with tempfile.TemporaryDirectory() as tmp:
-        cargo("package", "--locked", "--offline", "--no-verify", "-p", name, "--target-dir", tmp)
+        # A clean runner must resolve registry dependencies for bar and tick.
+        cargo("package", "--locked", "--no-verify", "-p", name, "--target-dir", tmp)
         with tarfile.open(Path(tmp, "package", f"{prefix}.crate")) as local:
             require(payload(local) == payload(archive), f"Changed child needs a new version: {name}")
 
