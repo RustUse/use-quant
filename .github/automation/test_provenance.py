@@ -87,6 +87,8 @@ class ProvenanceTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "Changed child"):
                 r.check_reuse("use-risk", "use-risk-0.2.0", None)
 
+    @patch.object(r, "pin_for", new=lambda n: None if n in {
+        "use-return", "use-price-series", p.FACADE} else p.pin_for(n))
     def test_preflight_and_recovery(self):
         missing = {"use-return", "use-price-series", p.FACADE}
         self.assertEqual(r.preflight("verify", missing), "defer")
@@ -104,10 +106,12 @@ class ProvenanceTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             r.guard("bad")
 
+    @patch.object(r, "pin_for", new=lambda n: None if n in {
+        "use-return", "use-price-series", p.FACADE} else p.pin_for(n))
     def test_tag_appearing_during_dry_run_stops_upload(self):
         with (patch.object(r, "guard", side_effect=[None, SHA]), patch.object(r, "cargo") as cargo,
               patch.object(r, "output", return_value="[]"),
-              patch.object(r, "verified", side_effect=lambda n, *a, **kw: p.pin_for(n))):
+              patch.object(r, "verified", side_effect=lambda n, *a, **kw: r.pin_for(n))):
             with self.assertRaisesRegex(ValueError, "Tag appeared"):
                 r.main(["independent", SHA])
             self.assertEqual(cargo.call_count, 1)
@@ -131,3 +135,53 @@ class ProvenanceTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 r.main(["consumers"])
             run.assert_not_called()
+
+    def test_closed_inventory_is_read_only(self):
+        with patch.object(r, "pin_for", return_value={"commit": SHA}):
+            self.assertEqual(r.preflight("verify", []), "before")
+            for wave in (*r.WAVES, "finalize"):
+                with self.subTest(wave=wave), self.assertRaises(ValueError):
+                    r.preflight(wave, [])
+            with patch.object(r, "output", return_value="[]"), self.assertRaises(ValueError):
+                r.matching_release(SHA)
+
+    def test_initial_history_checks_all_archives_and_only_compares_reused_children(self):
+        origin = "b57a841a520dee5d83916a90512be8338c1c3f1f"
+        history = {name: {"0.2.0-beta.1" if name == p.FACADE else "0.2.0": {"commit": origin}}
+                   for name in p.VERSIONS}
+        with (patch.object(r, "output", side_effect=["", origin]),
+              patch.dict(p.PUBLISHED, history), patch.object(r, "verified") as verify):
+            r.check_history(SHA)
+            self.assertEqual(len(verify.call_args_list), 12)
+            for call in verify.call_args_list:
+                name, commit = call.args
+                self.assertEqual(commit, origin)
+                self.assertIn(call.kwargs["version"], history[name])
+                self.assertEqual(call.kwargs["compare"], name != p.FACADE and bool(p.pin_for(name)))
+
+    def test_registry_consumers_are_scoped_to_completed_waves(self):
+        for wave, count in (("independent", 8), ("dependent", 11), ("facade", 12)):
+            with (patch.object(r, "output", return_value=SHA),
+                  patch.object(r, "verified", return_value="a" * 64),
+                  patch.object(r, "published_consumers") as run):
+                r.main(["consumers", wave])
+                versions, digests = run.call_args.args
+                self.assertEqual(versions, p.VERSIONS)
+                self.assertEqual(len(digests), count)
+                self.assertIn("use-return", digests)
+                self.assertEqual("use-price-series" in digests, wave != "independent")
+                self.assertEqual(p.FACADE in digests, wave == "facade")
+
+    def test_record_new_upload_only_after_archive_verification(self):
+        name = "use-return"
+        version = p.VERSIONS[name]
+        previous = copy.deepcopy(p.PUBLISHED)
+        previous[name].pop(version, None)
+        record = {"commit": SHA, "sha256": "b" * 64}
+        with (patch.dict(p.PUBLISHED[name], {version: record}),
+              patch.object(r, "output", side_effect=[str(p.PLAN), ""]),
+              patch.object(r, "load_plan", return_value=(p.VERSIONS, previous)),
+              patch.object(r, "verified", side_effect=ValueError("wrong archive")) as verify):
+            with self.assertRaisesRegex(ValueError, "wrong archive"):
+                r.check_history(SHA[:39] + "b")
+            verify.assert_called_once_with(name, SHA, version=version)

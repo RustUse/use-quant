@@ -14,6 +14,13 @@ LIST = call("gh", "api", "--paginate", "--jq", "@json", f"repos/{r.REPO}/release
 
 
 class ReleaseTests(unittest.TestCase):
+    def setUp(self):
+        # Keep the candidate simulation valid when the release is recorded.
+        for name in ("use-return", "use-price-series", r.FACADE):
+            records = r.PUBLISHED[name]
+            self.enterContext(patch.dict(records))
+            records.pop(r.VERSIONS[name], None)
+
     def test_inventory_is_exact_and_order_independent(self):
         packages = r.metadata()["packages"][::-1]
         r.validate(packages)
@@ -58,7 +65,7 @@ class ReleaseTests(unittest.TestCase):
         for change, sha in [({}, SHA), ({"cksum": "wrong"}, SHA), ({"yanked": True}, SHA),
                             ({}, "b" * 40)]:
             index = prior + b"\n" + json.dumps(current | change).encode()
-            with patch.object(r, "fetch", side_effect=[index, raw]):
+            with patch.object(r, "fetch", side_effect=[index, raw]), patch("builtins.print"):
                 if change or sha != SHA:
                     with self.assertRaises(ValueError):
                         r.verified(name, sha)
@@ -110,7 +117,7 @@ class ReleaseTests(unittest.TestCase):
     def test_verify_only_reads(self):
         with (patch.object(r, "guard", return_value=None), patch.object(r, "cargo") as cargo,
               patch.object(r, "output", return_value="[]") as output,
-              patch.object(r, "verified", return_value=False) as check):
+              patch.object(r, "verified", side_effect=lambda n, *a, **kw: r.pin_for(n)) as check):
             r.main(["verify", SHA])
             cargo.assert_not_called()
             self.assertEqual(output.call_args_list, [LIST])
