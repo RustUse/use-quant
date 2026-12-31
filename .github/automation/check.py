@@ -124,7 +124,10 @@ def external(paths, *, packaged=False, versions=VERSIONS, digests=None):
                 for name in sorted(expected - {FACADE}):
                     lines.append(f"{name} = {{ path = {json.dumps(str(paths[name]))} }}")
             (root / "Cargo.toml").write_text("\n".join(lines) + "\n", encoding="utf-8")
-            (root / "src/main.rs").write_text("fn main() { " + body + " }\n", encoding="utf-8")
+            # Even the empty facade must expose its prelude module.
+            imports = "pub use use_quant::prelude;\n" if FACADE in direct else ""
+            program = imports + "fn main() { " + body + " }\n"
+            (root / "src/main.rs").write_text(program, encoding="utf-8")
             if paths is None:
                 subprocess.run(["cargo", "generate-lockfile"], cwd=root, check=True)
                 lock = tomllib.loads((root / "Cargo.lock").read_text(encoding="utf-8"))
